@@ -18,6 +18,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cbmedia.timergame.R
 import com.cbmedia.timergame.model.Game
+import com.cbmedia.timergame.model.GameHistory
 import com.cbmedia.timergame.model.GameState
 import com.cbmedia.timergame.model.GameStatus
 import com.cbmedia.timergame.ui.components.EmptyGamesSummaryCard
@@ -135,7 +136,8 @@ private fun HomeScreenPreview() {
                 state = GameState(
                     remainingRolls = 3,
                     status = GameStatus.ACTIVE,
-                    lastUpdatedAt = Clock.System.now().minus(1.days)
+                    lastUpdatedAt = Clock.System.now().minus(1.days),
+                    history = GameHistory.empty,
                 ),
                 createdDate = Clock.System.now().minus(3.days),
                 intervalTime = 1.days
@@ -146,7 +148,8 @@ private fun HomeScreenPreview() {
                 state = GameState(
                     remainingRolls = 3,
                     status = GameStatus.COMPLETED,
-                    lastUpdatedAt = Clock.System.now().minus(1.days)
+                    lastUpdatedAt = Clock.System.now().minus(1.days),
+                    history = GameHistory.empty,
                 ),
                 createdDate = Clock.System.now().minus(3.days),
                 intervalTime = 1.days,
@@ -157,7 +160,8 @@ private fun HomeScreenPreview() {
                 state = GameState(
                     remainingRolls = 3,
                     status = GameStatus.ABANDONED,
-                    lastUpdatedAt = Clock.System.now().minus(1.days)
+                    lastUpdatedAt = Clock.System.now().minus(1.days),
+                    history = GameHistory.empty,
                 ),
                 createdDate = Clock.System.now().minus(3.days),
                 intervalTime = 1.days,

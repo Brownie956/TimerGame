@@ -2,9 +2,9 @@ package com.cbmedia.timergame.ui.screens.game
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.cbmedia.timergame.GameEngine
 import com.cbmedia.timergame.data.GameRepository
 import com.cbmedia.timergame.model.Game
-import com.cbmedia.timergame.model.GameState
 import com.cbmedia.timergame.model.GameStatus
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 import kotlin.time.Clock
 
 class GameViewModel(
-    private val repository: GameRepository
+    private val repository: GameRepository,
 ) : ViewModel() {
 
     private val _gameId = MutableStateFlow<Long?>(null)
@@ -32,7 +32,7 @@ class GameViewModel(
             .stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5_000),
-                initialValue = null
+                initialValue = null,
             )
 
     fun loadGame(gameId: Long) {
@@ -40,7 +40,13 @@ class GameViewModel(
     }
 
     fun roll() {
+        val currentGame = game.value ?: return
 
+        viewModelScope.launch {
+            repository.updateGame(
+                currentGame.copy(state = GameEngine.roll(currentGame)),
+            )
+        }
     }
 
     fun endGameEarly() {
@@ -49,13 +55,12 @@ class GameViewModel(
         viewModelScope.launch {
             repository.updateGame(
                 currentGame.copy(
-                    state = GameState(
-                        remainingRolls = currentGame.state.remainingRolls,
+                    state = currentGame.state.copy(
                         status = GameStatus.ABANDONED,
-                        lastUpdatedAt = Clock.System.now()
+                        lastUpdatedAt = Clock.System.now(),
                     ),
-                    endedDate = Clock.System.now()
-                )
+                    endedDate = Clock.System.now(),
+                ),
             )
         }
     }

@@ -21,12 +21,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.cbmedia.timergame.model.Game
+import com.cbmedia.timergame.model.GameHistory
 import com.cbmedia.timergame.model.GameState
 import com.cbmedia.timergame.model.GameStatus
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 import com.cbmedia.timergame.R
+import com.cbmedia.timergame.model.Ending
+import com.cbmedia.timergame.model.Loop
+import com.cbmedia.timergame.model.Roll
 import com.cbmedia.timergame.toUKFormat
 
 @Composable
@@ -74,8 +78,9 @@ fun GameSummaryCard(
             Column {
                 Text("Start date: ${game.createdDate.toUKFormat()}")
                 Text("Interval: ${game.intervalTime}")
-                Text("Total rolls")
-                Text("Total rolls in loop")
+                Text("Total rolls: ${game.state.history.totalRolls}")
+                Text("Total loops: ${game.state.history.totalLoops}")
+                Text("Total rolls in current loop: ${game.state.history.rollsSinceLastEnding}")
             }
         }
     }
@@ -118,7 +123,36 @@ private fun GameSummaryCardPreview() {
             state = GameState(
                 remainingRolls = 7,
                 status = GameStatus.ACTIVE,
-                lastUpdatedAt = Clock.System.now().minus(15.minutes)
+                lastUpdatedAt = Clock.System.now().minus(15.minutes),
+                history = GameHistory(
+                    listOf(
+                        Loop(
+                            rolls = listOf(
+                                Roll(2,5),
+                                Roll(2,5),
+                                Roll(2,5),
+                            ),
+                            ending = Ending.UNLUCKY_A
+                        ),
+                        Loop(
+                            rolls = listOf(
+                                Roll(2,5),
+                                Roll(2,5),
+                                Roll(2,5),
+                                Roll(2,5),
+                            ),
+                            ending = Ending.UNLUCKY_B
+                        ),
+                        Loop(
+                            rolls = listOf(
+                                Roll(2,5),
+                                Roll(2,5),
+                                Roll(2,5),
+                                Roll(2,5),
+                            ),
+                        )
+                    )
+                ),
             ),
             createdDate = Clock.System.now().minus(10.days),
             intervalTime = 1.days,

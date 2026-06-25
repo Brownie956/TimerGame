@@ -2,8 +2,10 @@ package com.cbmedia.timergame
 
 import com.cbmedia.timergame.model.Ending
 import com.cbmedia.timergame.model.Game
+import com.cbmedia.timergame.model.GameHistory
 import com.cbmedia.timergame.model.GameState
 import com.cbmedia.timergame.model.GameStatus
+import com.cbmedia.timergame.model.Roll
 import kotlin.random.Random
 import kotlin.time.Clock
 
@@ -14,26 +16,20 @@ object GameEngine {
         GameState(
             remainingRolls = initialRollsRemaining,
             status = GameStatus.ACTIVE,
-            lastUpdatedAt = Clock.System.now()
+            lastUpdatedAt = Clock.System.now(),
+            history = GameHistory.empty,
         )
 
     fun roll(
-        game: Game
+        game: Game,
     ): GameState {
         val state = game.state
 
-        // TODO: Move these to state
-        val results = mutableListOf<EndingResult>()
-        var totalRolls = 0
-        var totalRollsSinceLastEnding = 0
-
-        var updatedRemainingRolls = state.remainingRolls
-        var updatedStatus = state.status
-
-
         val rollX = weightedD6()
         val rollY = weightedD6()
-        totalRolls++
+        val history = state.history.appendRoll(Roll(rollX, rollY))
+
+        var updatedRemainingRolls = state.remainingRolls
 
         if (rollX > 4) {
             updatedRemainingRolls += 2
@@ -43,99 +39,54 @@ object GameEngine {
             updatedRemainingRolls++
         }
 
-        if (updatedRemainingRolls <= 0 || totalRollsSinceLastEnding > 40) {
-            return calculateEnding(rollX = rollX, rollY = rollY, originalGameState = state)
-        } else {
-            totalRollsSinceLastEnding++
-            return GameState(
-                remainingRolls = updatedRemainingRolls,
-                status = state.status,
-                lastUpdatedAt = Clock.System.now()
+        val stateAfterRoll = state.copy(
+            remainingRolls = updatedRemainingRolls,
+            history = history,
+        )
+
+        if (updatedRemainingRolls <= 0 || history.rollsSinceLastEnding > 40) {
+            return calculateEnding(
+                rollY = rollY,
+                originalGameState = stateAfterRoll,
             )
         }
 
+        return stateAfterRoll.copy(lastUpdatedAt = Clock.System.now())
     }
 }
 
 data class EndingResult(
     val ending: Ending,
-    val loops: Int
+    val loops: Int,
 )
 
-fun calculateEnding(rollX: Int, rollY: Int, originalGameState: GameState): GameState {
-    var updatedRemainingRolls = originalGameState.remainingRolls
-
-    if (rollX > 4) {
-        updatedRemainingRolls += 2
-    }
-
-    if (rollX == rollY) {
-        updatedRemainingRolls += 1
-    }
-
-    if (rollX == rollY) {
-        return GameState(
-            remainingRolls = originalGameState.remainingRolls + 1,
-            status = originalGameState.status,
-            lastUpdatedAt = Clock.System.now()
+fun calculateEnding(rollY: Int, originalGameState: GameState): GameState =
+    when (rollY) {
+        1, 2 -> originalGameState.copy(
+            remainingRolls = originalGameState.remainingRolls,
+            status = GameStatus.COMPLETED,
+            history = originalGameState.history.closeLoop(Ending.FINISH, startNextLoop = false),
+            lastUpdatedAt = Clock.System.now(),
         )
-    } else {
-        when (rollY) {
-            1, 2 -> {
-//                results.add(
-//                    EndingResult(
-//                        ending = Ending.UNLOCK_C,
-//                        loops = loopsSinceLastEnding
-//                    )
-//                )
-                return GameState(
-                    remainingRolls = originalGameState.remainingRolls,
-                    status = GameStatus.COMPLETED,
-                    lastUpdatedAt = Clock.System.now()
-                )
-            }
-            3, 4 -> {
-//                results.add(
-//                    EndingResult(
-//                        ending = Ending.UNLOCK_R,
-//                        loops = loopsSinceLastEnding
-//                    )
-//                )
-                return GameState(
-                    remainingRolls = 3,
-                    status = originalGameState.status,
-                    lastUpdatedAt = Clock.System.now()
-                )
-            }
-            5 -> {
-//                results.add(
-//                    EndingResult(
-//                        ending = Ending.LOCKED_R,
-//                        loops = loopsSinceLastEnding
-//                    )
-//                )
-                return GameState(
-                    remainingRolls = 3,
-                    status = originalGameState.status,
-                    lastUpdatedAt = Clock.System.now()
-                )
-            }
-            else -> {
-//                results.add(
-//                    EndingResult(
-//                        ending = Ending.RESTART,
-//                        loops = loopsSinceLastEnding
-//                    )
-//                )
-                return GameState(
-                    remainingRolls = 3,
-                    status = originalGameState.status,
-                    lastUpdatedAt = Clock.System.now()
-                )
-            }
-        }
+
+        3, 4 -> originalGameState.copy(
+            remainingRolls = 3,
+            history = originalGameState.history.closeLoop(Ending.UNLUCKY_A),
+            lastUpdatedAt = Clock.System.now(),
+        )
+
+        5 -> originalGameState.copy(
+            remainingRolls = 3,
+            history = originalGameState.history.closeLoop(Ending.UNLUCKY_B),
+            lastUpdatedAt = Clock.System.now(),
+        )
+
+        else -> originalGameState.copy(
+            remainingRolls = 3,
+            history = originalGameState.history.closeLoop(Ending.RESTART),
+            lastUpdatedAt = Clock.System.now(),
+        )
     }
-}
 
 fun weightedD6(): Int {
     return if (Random.nextDouble() < 0.7) {
@@ -179,7 +130,7 @@ fun simulateCountdown() {
                         results.add(
                             EndingResult(
                                 ending = Ending.FINISH,
-                                loops = loopsSinceLastEnding
+                                loops = loopsSinceLastEnding,
                             )
                         )
                         break
@@ -189,7 +140,7 @@ fun simulateCountdown() {
                         results.add(
                             EndingResult(
                                 ending = Ending.UNLUCKY_A,
-                                loops = loopsSinceLastEnding
+                                loops = loopsSinceLastEnding,
                             )
                         )
                         countdown = 3
@@ -200,7 +151,7 @@ fun simulateCountdown() {
                         results.add(
                             EndingResult(
                                 ending = Ending.UNLUCKY_B,
-                                loops = loopsSinceLastEnding
+                                loops = loopsSinceLastEnding,
                             )
                         )
                         countdown = 3
@@ -211,7 +162,7 @@ fun simulateCountdown() {
                         results.add(
                             EndingResult(
                                 ending = Ending.RESTART,
-                                loops = loopsSinceLastEnding
+                                loops = loopsSinceLastEnding,
                             )
                         )
                         countdown = 3

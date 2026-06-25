@@ -101,8 +101,8 @@ class MainActivity : ComponentActivity() {
                         game?.let { currentGame ->
                             GameScreen(
                                 game = currentGame,
-                                onRoll = {},
-                                onEndGameEarly = {}
+                                onRoll = viewModel::roll,
+                                onEndGameEarly = viewModel::endGameEarly
                             )
                         }
                     }

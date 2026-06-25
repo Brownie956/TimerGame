@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.room.Room
 import com.cbmedia.timergame.data.GameRepository
 import com.cbmedia.timergame.data.local.AppDatabase
+import com.cbmedia.timergame.data.local.MIGRATION_1_2
 
 class TimerApplication : Application() {
     lateinit var gameRepository: GameRepository
@@ -16,7 +17,10 @@ class TimerApplication : Application() {
             applicationContext,
             AppDatabase::class.java,
             "timerGame.db"
-        ).build()
+        )
+            .addMigrations(MIGRATION_1_2)
+            .fallbackToDestructiveMigration(dropAllTables = true)
+            .build()
 
         gameRepository = GameRepository(database.gameDao())
     }

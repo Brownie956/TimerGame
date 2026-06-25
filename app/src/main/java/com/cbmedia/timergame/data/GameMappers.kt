@@ -1,6 +1,7 @@
 package com.cbmedia.timergame.data
 
 import com.cbmedia.timergame.data.local.GameEntity
+import com.cbmedia.timergame.data.local.GameHistoryJson
 import com.cbmedia.timergame.model.Game
 import com.cbmedia.timergame.model.GameState
 import com.cbmedia.timergame.model.GameStatus
@@ -16,7 +17,8 @@ fun Game.toEntity(): GameEntity =
         status = state.status.name,
         createdDate = createdDate.toEpochMilliseconds(),
         lastUpdatedAt = state.lastUpdatedAt.toEpochMilliseconds(),
-        endedDate = endedDate?.toEpochMilliseconds()
+        endedDate = endedDate?.toEpochMilliseconds(),
+        historyJson = GameHistoryJson.encode(state.history),
     )
 
 fun GameEntity.toGame(): Game =
@@ -26,9 +28,10 @@ fun GameEntity.toGame(): Game =
         state = GameState(
             remainingRolls = remainingRolls,
             status = GameStatus.valueOf(status),
-            lastUpdatedAt = Instant.fromEpochMilliseconds(lastUpdatedAt)
+            lastUpdatedAt = Instant.fromEpochMilliseconds(lastUpdatedAt),
+            history = GameHistoryJson.decode(historyJson),
         ),
         createdDate = Instant.fromEpochMilliseconds(createdDate),
         intervalTime = intervalTimeMinutes.minutes,
-        endedDate = endedDate?.let(Instant::fromEpochMilliseconds)
+        endedDate = endedDate?.let(Instant::fromEpochMilliseconds),
     )
