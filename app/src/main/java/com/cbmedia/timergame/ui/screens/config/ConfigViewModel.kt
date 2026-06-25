@@ -9,6 +9,7 @@ import com.cbmedia.timergame.GameEngine
 import com.cbmedia.timergame.data.GameRepository
 import com.cbmedia.timergame.model.Game
 import com.cbmedia.timergame.model.TimerUnit
+import com.cbmedia.timergame.toUKFormat
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
@@ -47,7 +48,7 @@ class ConfigViewModel(
             val intervalTime = intervalTimerAmount * uiState.intervalTimerUnit.minutesMultiplier
             val game = Game(
                 id = 0,
-                name = uiState.gameName,
+                name = uiState.gameName.ifBlank { Clock.System.now().toUKFormat() },
                 state = GameEngine.startGame(rolls),
                 createdDate = Clock.System.now(),
                 intervalTime = intervalTime.minutes,
