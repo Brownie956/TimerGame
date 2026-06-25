@@ -15,7 +15,6 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.cbmedia.timergame.ui.screens.Screen
 import com.cbmedia.timergame.ui.screens.config.ConfigScreen
-import com.cbmedia.timergame.ui.screens.config.ConfigUiState
 import com.cbmedia.timergame.ui.screens.config.ConfigViewModel
 import com.cbmedia.timergame.ui.screens.config.ConfigViewModelFactory
 import com.cbmedia.timergame.ui.screens.game.GameScreen

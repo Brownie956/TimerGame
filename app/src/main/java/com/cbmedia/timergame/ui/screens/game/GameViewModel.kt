@@ -1,12 +1,10 @@
 package com.cbmedia.timergame.ui.screens.game
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cbmedia.timergame.data.GameRepository
 import com.cbmedia.timergame.model.Game
+import com.cbmedia.timergame.model.GameState
 import com.cbmedia.timergame.model.GameStatus
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -51,7 +49,11 @@ class GameViewModel(
         viewModelScope.launch {
             repository.updateGame(
                 currentGame.copy(
-                    status = GameStatus.ABANDONED,
+                    state = GameState(
+                        remainingRolls = currentGame.state.remainingRolls,
+                        status = GameStatus.ABANDONED,
+                        lastUpdatedAt = Clock.System.now()
+                    ),
                     endedDate = Clock.System.now()
                 )
             )

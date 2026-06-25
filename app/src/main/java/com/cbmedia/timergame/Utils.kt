@@ -2,8 +2,6 @@ package com.cbmedia.timergame
 
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import kotlin.time.toJavaInstant

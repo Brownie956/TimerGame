@@ -23,7 +23,8 @@ fun TimerInput(
     enabled: Boolean = true,
 ) {
     Column(
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = modifier
     ) {
         OutlinedTextField(
             value = amountText,

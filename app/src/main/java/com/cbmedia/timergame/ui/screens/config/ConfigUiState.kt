@@ -1,6 +1,5 @@
 package com.cbmedia.timergame.ui.screens.config
 
-import com.cbmedia.timergame.model.TimerAmount
 import com.cbmedia.timergame.model.TimerUnit
 
 data class ConfigUiState(

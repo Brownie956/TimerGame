@@ -27,9 +27,7 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 import com.cbmedia.timergame.R
-import com.cbmedia.timergame.formatKotlinDuration
 import com.cbmedia.timergame.toUKFormat
-import kotlin.time.Duration.Companion.hours
 
 @Composable
 fun GameSummaryCard(

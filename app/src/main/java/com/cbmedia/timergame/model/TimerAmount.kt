@@ -1,7 +1,5 @@
 package com.cbmedia.timergame.model
 
-import kotlin.time.Duration
-
 data class TimerAmount (
     val timeAmount: Int,
     val timeUnit: TimerUnit
