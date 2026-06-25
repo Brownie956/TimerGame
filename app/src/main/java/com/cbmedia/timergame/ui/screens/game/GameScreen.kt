@@ -13,10 +13,17 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.cbmedia.timergame.formatCountdownDuration
 import com.cbmedia.timergame.formatKotlinDuration
 import com.cbmedia.timergame.model.Ending
 import com.cbmedia.timergame.model.Game
@@ -27,7 +34,12 @@ import com.cbmedia.timergame.model.Loop
 import com.cbmedia.timergame.model.Roll
 import com.cbmedia.timergame.ui.components.GameHistoryList
 import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.ZERO
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
+import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.minutes
 
 @Composable
 fun GameScreen(
@@ -38,8 +50,11 @@ fun GameScreen(
 ) {
     val state = game.state
     val isGameActive = game.state.status == GameStatus.ACTIVE
-    val intervalHasPassed = Clock.System.now() >= state.lastUpdatedAt + game.intervalTime
-    val canRoll = isGameActive && intervalHasPassed
+    val timeUntilNextRoll = rememberTimeUntilNextRoll(
+        lastUpdatedAt = state.lastUpdatedAt,
+        intervalTime = game.intervalTime,
+    )
+    val canRoll = isGameActive && timeUntilNextRoll <= ZERO
 
     Scaffold(
         modifier = modifier,
@@ -50,12 +65,21 @@ fun GameScreen(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                if (!canRoll) {
+                    Text(
+                        text = "Next roll in ${formatCountdownDuration(timeUntilNextRoll)}",
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = TextAlign.Center,
+                    )
+                }
+
                 Button(
                     onClick = onRoll,
                     enabled = canRoll,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Draw Card")
+                    Text("Roll")
                 }
 
                 OutlinedButton(
@@ -109,6 +133,27 @@ fun GameScreen(
     }
 }
 
+@Composable
+private fun rememberTimeUntilNextRoll(
+    lastUpdatedAt: Instant,
+    intervalTime: Duration,
+): Duration {
+    val nextRollAt = lastUpdatedAt + intervalTime
+    var currentTime by remember { mutableStateOf(Clock.System.now()) }
+
+    LaunchedEffect(nextRollAt) {
+        while (true) {
+            currentTime = Clock.System.now()
+            val remaining = nextRollAt - currentTime
+            if (remaining <= ZERO) break
+            delay(minOf(1_000L, remaining.inWholeMilliseconds))
+        }
+        currentTime = Clock.System.now()
+    }
+
+    return (nextRollAt - currentTime).coerceAtLeast(ZERO)
+}
+
 @Preview(showBackground = true)
 @Composable
 fun GameScreenPreview() {
@@ -119,7 +164,7 @@ fun GameScreenPreview() {
             state = GameState(
                 remainingRolls = 3,
                 status = GameStatus.ACTIVE,
-                lastUpdatedAt = Clock.System.now().minus(1.days),
+                lastUpdatedAt = Clock.System.now().minus(1.days + 15.minutes),
                 history = GameHistory(
                     listOf(
                         Loop(
