@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -16,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -44,6 +46,9 @@ fun GameSummaryCard(
         onClick = onClick,
         shape = RoundedCornerShape(20.dp),
         modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = cardColor(game)
+        )
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -112,6 +117,13 @@ fun EmptyGamesSummaryCard(
         }
     }
 }
+
+private fun cardColor(game: Game): Color =
+    when (game.state.status) {
+        GameStatus.ACTIVE -> Color(0xFF1FF6FF)
+        GameStatus.COMPLETED -> Color(0xFF00BB51)
+        GameStatus.ABANDONED -> Color(0xFFC0C0C0)
+    }
 
 @Preview(showBackground = true)
 @Composable

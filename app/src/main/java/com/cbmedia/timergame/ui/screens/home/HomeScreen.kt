@@ -23,6 +23,7 @@ import com.cbmedia.timergame.model.GameState
 import com.cbmedia.timergame.model.GameStatus
 import com.cbmedia.timergame.ui.components.EmptyGamesSummaryCard
 import com.cbmedia.timergame.ui.components.GameSummaryCard
+import com.cbmedia.timergame.ui.theme.TimerGameTheme
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 
@@ -38,87 +39,89 @@ fun HomeScreen(
     val completedGames = games.filter { it.state.status == GameStatus.COMPLETED }
     val abandonedGames = games.filter { it.state.status == GameStatus.ABANDONED }
 
-    Scaffold(
-        modifier = modifier,
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = onCreateNewGame
+    TimerGameTheme() {
+        Scaffold(
+            modifier = modifier,
+            floatingActionButton = {
+                FloatingActionButton(
+                    onClick = onCreateNewGame
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.outline_add_24),
+                        contentDescription = "Create new game"
+                    )
+                }
+            }
+        ) { paddingValues ->
+            LazyColumn(
+                modifier = modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Icon(
-                    painter = painterResource(R.drawable.outline_add_24),
-                    contentDescription = "Create new game"
-                )
-            }
-        }
-    ) { paddingValues ->
-        LazyColumn(
-            modifier = modifier
-                .fillMaxSize()
-                .padding(paddingValues),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            item {
-                Text(
-                    text = "Active Games",
-                    style = MaterialTheme.typography.headlineMedium
-                )
-            }
-
-            if (activeGames.isEmpty()) {
-                item {
-                    EmptyGamesSummaryCard()
-                }
-            } else {
-                items(
-                    items = activeGames,
-                    key = { it.id }
-                ) { game ->
-                    GameSummaryCard(
-                        game = game,
-                        onClick = { onGameClick(game.id) },
-                        onDelete = { onDeleteGame(game.id) }
-                    )
-                }
-            }
-
-            if (completedGames.isNotEmpty()) {
                 item {
                     Text(
-                        text = "Completed Games",
+                        text = "Active Games",
                         style = MaterialTheme.typography.headlineMedium
                     )
                 }
 
-                items(
-                    items = completedGames,
-                    key = { it.id }
-                ) { game ->
-                    GameSummaryCard(
-                        game = game,
-                        onClick = { onGameClick(game.id) },
-                        onDelete = { onDeleteGame(game.id) }
-                    )
-                }
-            }
-
-            if (abandonedGames.isNotEmpty()) {
-                item {
-                    Text(
-                        text = "Abandoned Games",
-                        style = MaterialTheme.typography.headlineMedium
-                    )
+                if (activeGames.isEmpty()) {
+                    item {
+                        EmptyGamesSummaryCard()
+                    }
+                } else {
+                    items(
+                        items = activeGames,
+                        key = { it.id }
+                    ) { game ->
+                        GameSummaryCard(
+                            game = game,
+                            onClick = { onGameClick(game.id) },
+                            onDelete = { onDeleteGame(game.id) }
+                        )
+                    }
                 }
 
-                items(
-                    items = abandonedGames,
-                    key = { it.id }
-                ) { game ->
-                    GameSummaryCard(
-                        game = game,
-                        onClick = { onGameClick(game.id) },
-                        onDelete = { onDeleteGame(game.id) }
-                    )
+                if (completedGames.isNotEmpty()) {
+                    item {
+                        Text(
+                            text = "Completed Games",
+                            style = MaterialTheme.typography.headlineMedium
+                        )
+                    }
+
+                    items(
+                        items = completedGames,
+                        key = { it.id }
+                    ) { game ->
+                        GameSummaryCard(
+                            game = game,
+                            onClick = { onGameClick(game.id) },
+                            onDelete = { onDeleteGame(game.id) }
+                        )
+                    }
+                }
+
+                if (abandonedGames.isNotEmpty()) {
+                    item {
+                        Text(
+                            text = "Abandoned Games",
+                            style = MaterialTheme.typography.headlineMedium
+                        )
+                    }
+
+                    items(
+                        items = abandonedGames,
+                        key = { it.id }
+                    ) { game ->
+                        GameSummaryCard(
+                            game = game,
+                            onClick = { onGameClick(game.id) },
+                            onDelete = { onDeleteGame(game.id) }
+                        )
+                    }
                 }
             }
         }

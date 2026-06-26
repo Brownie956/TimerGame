@@ -33,6 +33,7 @@ import com.cbmedia.timergame.model.GameStatus
 import com.cbmedia.timergame.model.Loop
 import com.cbmedia.timergame.model.Roll
 import com.cbmedia.timergame.ui.components.GameHistoryList
+import com.cbmedia.timergame.ui.theme.TimerGameTheme
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.ZERO
@@ -56,78 +57,80 @@ fun GameScreen(
     )
     val canRoll = isGameActive && timeUntilNextRoll <= ZERO
 
-    Scaffold(
-        modifier = modifier,
-        bottomBar = {
-            Column(
+    TimerGameTheme() {
+        Scaffold(
+            modifier = modifier,
+            bottomBar = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (!canRoll) {
+                        Text(
+                            text = "Next roll in ${formatCountdownDuration(timeUntilNextRoll)}",
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.fillMaxWidth(),
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+
+                    Button(
+                        onClick = onRoll,
+                        enabled = canRoll,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Roll")
+                    }
+
+                    OutlinedButton(
+                        onClick = onEndGameEarly,
+                        enabled = isGameActive,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("End Game Early")
+                    }
+                }
+            }
+        ) { paddingValues ->
+            LazyColumn(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
+                    .fillMaxSize()
+                    .padding(paddingValues),
+                contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                if (!canRoll) {
+                item {
+                    if (isGameActive) {
+                        Text(
+                            text = "Rolls remaining",
+                            style = MaterialTheme.typography.titleMedium
+                        )
+
+                        Text(
+                            text = game.state.remainingRolls.toString(),
+                            style = MaterialTheme.typography.displayLarge
+                        )
+                    } else {
+                        Text(
+                            text = "Game ${game.state.status.toString().lowercase(LocalLocale.current.platformLocale)}",
+                            style = MaterialTheme.typography.headlineMedium
+                        )
+                    }
+                }
+
+                item {
                     Text(
-                        text = "Next roll in ${formatCountdownDuration(timeUntilNextRoll)}",
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.fillMaxWidth(),
-                        textAlign = TextAlign.Center,
+                        text = "Total time - ${formatKotlinDuration((Clock.System.now() - game.createdDate).inWholeMinutes)}",
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier.padding(bottom = 8.dp)
                     )
                 }
 
-                Button(
-                    onClick = onRoll,
-                    enabled = canRoll,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Roll")
+                item {
+                    GameHistoryList(game.state.history)
                 }
-
-                OutlinedButton(
-                    onClick = onEndGameEarly,
-                    enabled = isGameActive,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("End Game Early")
-                }
-            }
-        }
-    ) { paddingValues ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            item {
-                if (isGameActive) {
-                    Text(
-                        text = "Rolls remaining",
-                        style = MaterialTheme.typography.titleMedium
-                    )
-
-                    Text(
-                        text = game.state.remainingRolls.toString(),
-                        style = MaterialTheme.typography.displayLarge
-                    )
-                } else {
-                    Text(
-                        text = "Game ${game.state.status.toString().lowercase(LocalLocale.current.platformLocale)}",
-                        style = MaterialTheme.typography.headlineMedium
-                    )
-                }
-            }
-
-            item {
-                Text(
-                    text = "Total time - ${formatKotlinDuration((Clock.System.now() - game.createdDate).inWholeMinutes)}",
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(bottom = 8.dp)
-                )
-            }
-
-            item {
-                GameHistoryList(game.state.history)
             }
         }
     }
