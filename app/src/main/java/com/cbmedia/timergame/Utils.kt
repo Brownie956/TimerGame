@@ -23,7 +23,7 @@ fun formatKotlinDuration(minutes: Long): String {
     }
 }
 
-fun formatCountdownDuration(duration: Duration): String {
+fun formatTimerDuration(duration: Duration): String {
     if (duration <= Duration.ZERO) return "0s"
 
     val totalSeconds = duration.inWholeSeconds

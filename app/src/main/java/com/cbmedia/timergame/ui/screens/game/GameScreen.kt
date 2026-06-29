@@ -23,8 +23,7 @@ import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.cbmedia.timergame.formatCountdownDuration
-import com.cbmedia.timergame.formatKotlinDuration
+import com.cbmedia.timergame.formatTimerDuration
 import com.cbmedia.timergame.model.Ending
 import com.cbmedia.timergame.model.Game
 import com.cbmedia.timergame.model.GameHistory
@@ -55,6 +54,9 @@ fun GameScreen(
         lastUpdatedAt = state.lastUpdatedAt,
         intervalTime = game.intervalTime,
     )
+    val totalTime = rememberTotalTime(
+        game.createdDate
+    )
     val canRoll = isGameActive && timeUntilNextRoll <= ZERO
 
     TimerGameTheme() {
@@ -69,7 +71,7 @@ fun GameScreen(
                 ) {
                     if (!canRoll) {
                         Text(
-                            text = "Next roll in ${formatCountdownDuration(timeUntilNextRoll)}",
+                            text = "Next roll in ${formatTimerDuration(timeUntilNextRoll)}",
                             style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier.fillMaxWidth(),
                             textAlign = TextAlign.Center,
@@ -122,7 +124,7 @@ fun GameScreen(
 
                 item {
                     Text(
-                        text = "Total time - ${formatKotlinDuration((Clock.System.now() - game.createdDate).inWholeMinutes)}",
+                        text = "Total time - ${formatTimerDuration(totalTime)}",
                         style = MaterialTheme.typography.titleLarge,
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
@@ -155,6 +157,23 @@ private fun rememberTimeUntilNextRoll(
     }
 
     return (nextRollAt - currentTime).coerceAtLeast(ZERO)
+}
+
+@Composable
+private fun rememberTotalTime(
+    createdAt: Instant,
+): Duration {
+    var currentTime by remember { mutableStateOf(Clock.System.now()) }
+
+    LaunchedEffect(createdAt) {
+        while (true) {
+            currentTime = Clock.System.now()
+            val totalTime = currentTime - createdAt
+            delay(1_000L)
+        }
+    }
+
+    return currentTime - createdAt
 }
 
 @Preview(showBackground = true)
