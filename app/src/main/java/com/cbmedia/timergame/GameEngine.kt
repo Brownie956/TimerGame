@@ -89,10 +89,10 @@ fun calculateEnding(rollY: Int, originalGameState: GameState): GameState =
     }
 
 fun weightedD6(): Int {
-    return if (Random.nextDouble() < 0.7) {
-        Random.nextInt(1, 5) // 1-4, 80% chance
+    return if (Random.nextDouble() < 0.75) {
+        Random.nextInt(1, 5)
     } else {
-        Random.nextInt(5, 7) // 5-6, 20% chance
+        Random.nextInt(5, 7)
     }
 }
 
