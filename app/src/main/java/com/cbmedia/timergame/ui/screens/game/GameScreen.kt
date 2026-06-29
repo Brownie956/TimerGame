@@ -69,7 +69,7 @@ fun GameScreen(
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    if (!canRoll) {
+                    if (!canRoll && isGameActive) {
                         Text(
                             text = "Next roll in ${formatTimerDuration(timeUntilNextRoll)}",
                             style = MaterialTheme.typography.bodyLarge,
@@ -124,7 +124,11 @@ fun GameScreen(
 
                 item {
                     Text(
-                        text = "Total time - ${formatTimerDuration(totalTime)}",
+                        text = if (game.endedDate == null) {
+                            "Total time - ${formatTimerDuration(totalTime)}"
+                        } else {
+                            "Total time - ${formatTimerDuration(game.endedDate.minus(game.createdDate))}"
+                        },
                         style = MaterialTheme.typography.titleLarge,
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
