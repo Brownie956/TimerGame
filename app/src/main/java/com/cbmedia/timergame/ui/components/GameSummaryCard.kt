@@ -87,9 +87,9 @@ fun GameSummaryCard(
         onClick = onClick,
         shape = RoundedCornerShape(20.dp),
         modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = cardColor(game)
-        )
+//        colors = CardDefaults.cardColors(
+//            containerColor = cardColor(game)
+//        )
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(12.dp),
