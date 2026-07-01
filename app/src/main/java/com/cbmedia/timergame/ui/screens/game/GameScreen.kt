@@ -7,12 +7,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.style.TextAlign
@@ -54,6 +60,8 @@ fun GameScreen(
     val canRoll = isGameActive && timeUntilNextRoll <= ZERO
 
     TimerGameTheme() {
+        var showEndGameConfirmation by rememberSaveable { mutableStateOf(false) }
+
         Scaffold(
             modifier = modifier,
             bottomBar = {
@@ -81,15 +89,50 @@ fun GameScreen(
                     }
 
                     OutlinedButton(
-                        onClick = onEndGameEarly,
+                        onClick = {
+                            showEndGameConfirmation = true
+                        },
                         enabled = isGameActive,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("End Game Early")
+                        Text("End game")
                     }
                 }
             }
         ) { paddingValues ->
+            if (showEndGameConfirmation) {
+                AlertDialog(
+                    onDismissRequest = {
+                        showEndGameConfirmation = false
+                    },
+                    title = {
+                        Text("End game early?")
+                    },
+                    text = {
+                        Text("Are you sure you want to end the game \"${game.name}\" early? This cannot be undone.")
+                    },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                showEndGameConfirmation = false
+                                onEndGameEarly()
+                            }
+                        ) {
+                            Text("End game")
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(
+                            onClick = {
+                                showEndGameConfirmation = false
+                            }
+                        ) {
+                            Text("Cancel")
+                        }
+                    }
+                )
+            }
+
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
