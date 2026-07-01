@@ -25,8 +25,7 @@ object GameEngine {
     ): GameState {
         val state = game.state
 
-        val rollX = weightedD6()
-        val rollY = weightedD6()
+        val (rollX, rollY) = rollPairD6()
         val history = state.history.appendRoll(Roll(rollX, rollY))
 
         var updatedRemainingRolls = state.remainingRolls
@@ -40,11 +39,11 @@ object GameEngine {
         }
 
         val stateAfterRoll = state.copy(
-            remainingRolls = updatedRemainingRolls,
+            remainingRolls = updatedRemainingRolls - 1,
             history = history,
         )
 
-        if (updatedRemainingRolls <= 0 || history.rollsSinceLastEnding > 40) {
+        if (stateAfterRoll.remainingRolls < 0 || history.rollsSinceLastEnding > 40) {
             return calculateEnding(
                 rollY = rollY,
                 originalGameState = stateAfterRoll,
@@ -96,6 +95,19 @@ fun weightedD6(): Int {
     }
 }
 
+fun rollPairD6(): Pair<Int, Int> {
+    val x = weightedD6()
+
+    val y = if (Random.nextDouble() < 0.3) {
+        x
+    } else {
+        generateSequence { weightedD6() }
+            .first { it != x }
+    }
+
+    return x to y
+}
+
 fun simulateCountdown() {
     var countdown = 3
     var totalLoops = 0
@@ -107,8 +119,7 @@ fun simulateCountdown() {
         totalLoops++
         loopsSinceLastEnding++
 
-        val y = weightedD6()
-        val z = weightedD6()
+        val (y, z) = rollPairD6()
 
         if (y >= 5) {
             countdown += 2
@@ -121,8 +132,7 @@ fun simulateCountdown() {
         countdown--
 
         if (countdown <= 0 || loopsSinceLastEnding > 40) {
-            val finalY = weightedD6()
-            val finalZ = weightedD6()
+            val (finalY, finalZ) = rollPairD6()
 
             if (finalY != finalZ) {
                 when (finalZ) {
