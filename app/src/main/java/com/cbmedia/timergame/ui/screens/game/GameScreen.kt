@@ -13,11 +13,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.style.TextAlign
@@ -32,13 +27,12 @@ import com.cbmedia.timergame.model.GameStatus
 import com.cbmedia.timergame.model.Loop
 import com.cbmedia.timergame.model.Roll
 import com.cbmedia.timergame.ui.components.GameHistoryList
+import com.cbmedia.timergame.ui.components.remainingTimeUntilNextRoll
+import com.cbmedia.timergame.ui.components.remainingTotalTime
 import com.cbmedia.timergame.ui.theme.TimerGameTheme
 import kotlin.time.Clock
-import kotlin.time.Duration
 import kotlin.time.Duration.Companion.ZERO
 import kotlin.time.Duration.Companion.days
-import kotlin.time.Instant
-import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.minutes
 
 @Composable
@@ -50,11 +44,11 @@ fun GameScreen(
 ) {
     val state = game.state
     val isGameActive = game.state.status == GameStatus.ACTIVE
-    val timeUntilNextRoll = rememberTimeUntilNextRoll(
+    val timeUntilNextRoll = remainingTimeUntilNextRoll(
         lastUpdatedAt = state.lastUpdatedAt,
         intervalTime = game.intervalTime,
     )
-    val totalTime = rememberTotalTime(
+    val totalTime = remainingTotalTime(
         game.createdDate
     )
     val canRoll = isGameActive && timeUntilNextRoll <= ZERO
@@ -140,44 +134,6 @@ fun GameScreen(
             }
         }
     }
-}
-
-@Composable
-private fun rememberTimeUntilNextRoll(
-    lastUpdatedAt: Instant,
-    intervalTime: Duration,
-): Duration {
-    val nextRollAt = lastUpdatedAt + intervalTime
-    var currentTime by remember { mutableStateOf(Clock.System.now()) }
-
-    LaunchedEffect(nextRollAt) {
-        while (true) {
-            currentTime = Clock.System.now()
-            val remaining = nextRollAt - currentTime
-            if (remaining <= ZERO) break
-            delay(minOf(1_000L, remaining.inWholeMilliseconds))
-        }
-        currentTime = Clock.System.now()
-    }
-
-    return (nextRollAt - currentTime).coerceAtLeast(ZERO)
-}
-
-@Composable
-private fun rememberTotalTime(
-    createdAt: Instant,
-): Duration {
-    var currentTime by remember { mutableStateOf(Clock.System.now()) }
-
-    LaunchedEffect(createdAt) {
-        while (true) {
-            currentTime = Clock.System.now()
-            val totalTime = currentTime - createdAt
-            delay(1_000L)
-        }
-    }
-
-    return currentTime - createdAt
 }
 
 @Preview(showBackground = true)

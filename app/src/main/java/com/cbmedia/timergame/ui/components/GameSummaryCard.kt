@@ -36,10 +36,12 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 import com.cbmedia.timergame.R
+import com.cbmedia.timergame.formatTimerDuration
 import com.cbmedia.timergame.model.Ending
 import com.cbmedia.timergame.model.Loop
 import com.cbmedia.timergame.model.Roll
 import com.cbmedia.timergame.toUKFormat
+import kotlin.time.Duration.Companion.ZERO
 
 @Composable
 fun GameSummaryCard(
@@ -49,6 +51,16 @@ fun GameSummaryCard(
     modifier: Modifier = Modifier,
 ) {
     var showDeleteConfirmation by rememberSaveable { mutableStateOf(false) }
+    val state = game.state
+    val isGameActive = game.state.status == GameStatus.ACTIVE
+    val timeUntilNextRoll = remainingTimeUntilNextRoll(
+        lastUpdatedAt = state.lastUpdatedAt,
+        intervalTime = game.intervalTime,
+    )
+    val totalTime = remainingTotalTime(
+        game.createdDate
+    )
+    val canRoll = isGameActive && timeUntilNextRoll <= ZERO
 
     if (showDeleteConfirmation) {
         AlertDialog(
@@ -125,10 +137,27 @@ fun GameSummaryCard(
 
             Column {
                 Text("Start date: ${game.createdDate.toUKFormat()}")
+                Text(
+                    text = if (game.endedDate == null) {
+                        "Total time: ${formatTimerDuration(totalTime)}"
+                    } else {
+                        "Total time: ${formatTimerDuration(game.endedDate.minus(game.createdDate))}"
+                    },
+                )
                 Text("Interval: ${game.intervalTime}")
                 Text("Total rolls: ${game.state.history.totalRolls}")
                 Text("Total loops: ${game.state.history.totalLoops}")
                 Text("Total rolls in current loop: ${game.state.history.rollsSinceLastEnding}")
+                if (isGameActive) {
+                    Text(
+                        text = if (!canRoll) {
+                            "Can you roll? -> No. Next roll in ${formatTimerDuration(timeUntilNextRoll)}"
+                        } else {
+                            "Can you roll? -> Yes"
+                        },
+                        modifier = Modifier.padding(top = 16.dp)
+                    )
+                }
             }
         }
     }
